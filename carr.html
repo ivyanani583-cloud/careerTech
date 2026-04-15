@@ -1,0 +1,572 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sentence Patterns Quiz | IQ Tech</title>
+
+<style>
+/* (Same CSS as before, only minor tweaks for MCQs) */
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'Segoe UI', Tahoma, sans-serif;
+  background: linear-gradient(135deg, #141e30, #243b55);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 100vh;
+  padding: 20px;
+}
+header { width: 100%; background: #003366; color: white; padding: 20px; text-align: center; font-size: 24px; font-weight: bold; border-radius: 10px 10px 0 0; margin-bottom: 10px; }
+nav { display: flex; justify-content: center; align-items: center; gap: 30px; background: #0055aa; padding: 12px; width: 100%; border-radius: 0 0 20px 20px; box-shadow: 0 4px 10px rgba(0,0,0,0.1); margin-bottom: 20px; }
+nav a { color: white; text-decoration: none; font-weight: bold; font-size: 15px; transition: 0.3s; }
+nav a:hover { color: #ffd700; }
+.page { display: flex; justify-content: center; gap: 20px; width: 100%; max-width: 1200px; align-items: flex-start; }
+.ad-side { width: 160px; background: #ddd; text-align: center; padding: 10px; font-weight: bold; border-radius: 10px; min-height: 300px; display: flex; justify-content: center; align-items: center; }
+.container { flex: 1; max-width: 900px; width: 100%; background: rgba(255,255,255,0.95); backdrop-filter: blur(10px); border-radius: 25px; box-shadow: 0 25px 60px rgba(0,0,0,0.35); padding: 40px; transition: 0.3s ease; }
+.ad-inline { margin: 20px 0; background: #ccc; padding: 15px; text-align: center; font-weight: bold; border-radius: 8px; }
+.setup { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-bottom: 20px; }
+.setup input { padding: 14px; border-radius: 12px; border: 1px solid #ddd; font-size: 15px; transition: 0.3s; }
+.setup input:focus { outline: none; border-color: #1e3c72; box-shadow: 0 0 10px rgba(30,60,114,0.3); }
+button { padding: 14px; border: none; border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 14px; transition: 0.3s ease; }
+.start-btn { width: 100%; background: #1e3c72; color: white; margin-bottom: 15px; }
+.start-btn:hover { background: #2a5298; transform: translateY(-2px); }
+.nav-buttons { display: flex; justify-content: space-between; margin-top: 20px; gap: 10px; }
+.nav-buttons button { background: #2a5298; color: white; flex: 1; }
+.nav-buttons button:hover { background: #1e3c72; }
+#submitAll { display: none; width: 100%; margin-top: 20px; background: #28a745; color: white; }
+#submitAll:hover { background: #1f7d36; }
+.timer { text-align: center; font-weight: bold; font-size: 18px; margin: 20px 0; color: #c0392b; }
+.question-box { background: #f8f9fb; padding: 18px; border-radius: 18px; margin-bottom: 15px; border: 1px solid #eee; box-shadow: 0 5px 15px rgba(0,0,0,0.05); }
+.question-box p { margin-bottom: 8px; font-weight: 500; }
+.feedback { margin-top: 6px; font-weight: bold; }
+.correct { color: #28a745; }
+.wrong { color: #c0392b; }
+#scoreBox { margin-top: 20px; padding: 15px; border-radius: 15px; background: #eafaf1; border-left: 6px solid #28a745; font-weight: bold; text-align: center; font-size: 18px; }
+.ad-bottom { width: 100%; background: #ccc; text-align: center; padding: 15px; font-weight: bold; border-radius: 8px; margin-top: 20px; }
+@media(max-width:900px){ .ad-side { display: none; } .setup { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body>
+
+<header>IQ Tech - Sentence Patterns Quiz</header>
+
+<nav>
+  <a href="topics.html">Topics</a>
+  <a href="pdf.html">PDFs</a>
+  <a href="about.html">About</a>
+</nav>
+
+<div class="page">
+  <div class="ad-side">Left Ad</div>
+
+  <div class="container">
+    <div class="ad-inline">Top Banner Ad</div>
+
+    <div class="setup">
+      <input type="number" id="range" placeholder="Number of Questions (e.g. 20)">
+      <input type="number" id="timeLimit" placeholder="Time (minutes)">
+    </div>
+
+    <button class="start-btn" onclick="startQuiz()">Start Quiz</button>
+
+    <div class="timer" id="timer"></div>
+
+    <div class="ad-inline">In-Quiz Ad</div>
+
+    <div id="quizArea"></div>
+
+    <div class="nav-buttons">
+      <button id="prevBtn" onclick="prevPage()">Previous</button>
+      <button id="nextBtn" onclick="nextPage()">Next</button>
+    </div>
+
+    <button id="submitAll" onclick="submitQuiz()">Submit Quiz</button>
+
+    <div id="scoreBox"></div>
+
+    <div class="ad-bottom">Bottom Banner Ad</div>
+  </div>
+
+  <div class="ad-side">Right Ad</div>
+</div>
+
+<script>
+// QUESTIONS - Now include options for MCQs
+const questionsOriginal = [
+
+{q:"Staying healthy and safe refers to ____.","options":["measures taken to promote healthy living and prevent harm","eating too much food","playing games daily","sleeping all day"],"answer":"measures taken to promote healthy living and prevent harm"},
+
+{q:"Staying healthy means ____.","options":["guidelines for physical, mental and social well-being","only eating food","only exercising","only sleeping"],"answer":"guidelines for physical, mental and social well-being"},
+
+{q:"Which of the following is a way of staying healthy?","options":["Regular exercise","Drug abuse","Skipping meals","Lack of sleep"],"answer":"Regular exercise"},
+
+{q:"Regular exercise helps to ____.","options":["improve blood circulation","cause sickness","reduce strength","slow the heart"],"answer":"improve blood circulation"},
+
+{q:"Exercise strengthens the ____.","options":["heart","lungs only","skin","bones only"],"answer":"heart"},
+
+{q:"How many hours of sleep is recommended daily?","options":["8–9 hours","2–3 hours","4–5 hours","12–15 hours"],"answer":"8–9 hours"},
+
+{q:"Enough rest helps the body to ____.","options":["repair itself","become weak","lose energy","get sick"],"answer":"repair itself"},
+
+{q:"Peer pressure refers to ____.","options":["influence from friends","influence from parents","influence from teachers","influence from books"],"answer":"influence from friends"},
+
+{q:"Negative peer pressure can lead to ____.","options":["drug abuse","good behavior","studying hard","exercising"],"answer":"drug abuse"},
+
+{q:"Which of the following should be avoided to stay healthy?","options":["Drug abuse","Balanced diet","Exercise","Rest"],"answer":"Drug abuse"},
+
+{q:"Cocaine abuse can lead to ____.","options":["heart attack","good health","strong bones","fast growth"],"answer":"heart attack"},
+
+{q:"A balanced diet includes ____.","options":["all three food groups","only proteins","only carbohydrates","only fats"],"answer":"all three food groups"},
+
+{q:"Lack of body-building foods can cause ____.","options":["kwashiorkor","malaria","headache","flu"],"answer":"kwashiorkor"},
+
+{q:"Lack of energy-giving foods can cause ____.","options":["marasmus","kwashiorkor","cholera","typhoid"],"answer":"marasmus"},
+
+{q:"Health check-ups help to ____.","options":["detect diseases early","waste time","cause sickness","increase stress"],"answer":"detect diseases early"},
+
+{q:"Not taking care of the body can lead to ____.","options":["falling sick","good health","happiness","strength"],"answer":"falling sick"},
+
+{q:"Poor hygiene can cause a business to ____.","options":["collapse","grow","expand","improve"],"answer":"collapse"},
+
+{q:"Food hygiene refers to ____.","options":["keeping food safe and clean","eating fast food","cooking quickly","buying expensive food"],"answer":"keeping food safe and clean"},
+
+{q:"Food hygiene prevents ____.","options":["food poisoning","hunger","sleep","exercise"],"answer":"food poisoning"},
+
+{q:"Which of the following is a way of maintaining food hygiene?","options":["Wash food before cooking","Eat expired food","Leave food uncovered","Use dirty water"],"answer":"Wash food before cooking"},
+
+{q:"Expired food should ____.","options":["not be used","be eaten quickly","be sold","be shared"],"answer":"not be used"},
+
+{q:"Food should be protected from ____.","options":["flies and rodents","sunlight","water","heat"],"answer":"flies and rodents"},
+
+{q:"Clean water should be used for ____.","options":["cooking","washing clothes only","playing","watering plants"],"answer":"cooking"},
+
+{q:"Leftover food should be ____.","options":["heated before storing","thrown away immediately","eaten cold","left uncovered"],"answer":"heated before storing"},
+
+{q:"Eating unwholesome food can cause ____.","options":["diarrhoea","strength","growth","happiness"],"answer":"diarrhoea"},
+
+{q:"Which is a symptom of eating bad food?","options":["vomiting","smiling","running","sleeping"],"answer":"vomiting"},
+
+{q:"Personal hygiene refers to ____.","options":["keeping the body and clothes clean","playing sports","eating food","sleeping well"],"answer":"keeping the body and clothes clean"},
+
+{q:"Personal hygiene helps to ____.","options":["prevent germs","increase dirt","cause sickness","reduce health"],"answer":"prevent germs"},
+
+{q:"Hands should be washed ____.","options":["after visiting the toilet","before sleeping only","after eating only","once a week"],"answer":"after visiting the toilet"},
+
+{q:"Teeth should be brushed ____.","options":["twice a day","once a week","once a month","only at night"],"answer":"twice a day"},
+
+{q:"How often should one bath?","options":["twice daily","once a week","once a month","never"],"answer":"twice daily"},
+
+{q:"Fingernails should be kept ____.","options":["short and clean","long and dirty","painted only","hidden"],"answer":"short and clean"},
+
+{q:"When coughing, one should ____.","options":["use a handkerchief","cough into food","ignore it","shout loudly"],"answer":"use a handkerchief"},
+
+{q:"Hair should be covered when cooking to ____.","options":["prevent contamination","look good","keep warm","save time"],"answer":"prevent contamination"},
+
+{q:"A cook should never ____.","options":["lick fingers while cooking","wash hands","cover hair","wear apron"],"answer":"lick fingers while cooking"},
+
+{q:"Cuts on hands should be ____.","options":["covered with plaster","left open","ignored","washed only"],"answer":"covered with plaster"},
+
+{q:"Buying food from a clean place helps to ____.","options":["prevent diseases","increase germs","cause sickness","waste money"],"answer":"prevent diseases"},
+
+{q:"Sanitary rules help to ____.","options":["keep food safe","spoil food","increase dirt","cause illness"],"answer":"keep food safe"},
+
+{q:"Good hygiene helps a person to ____.","options":["gain respect","lose respect","be ignored","be weak"],"answer":"gain respect"},
+
+{q:"Which of the following promotes good health?","options":["Balanced diet","Skipping meals","Drug abuse","Lack of sleep"],"answer":"Balanced diet"},
+{q:"Improved cookstoves are designed to ____.","options":["produce less emissions and be efficient","use more fuel","produce more smoke","be unsafe"],"answer":"produce less emissions and be efficient"},
+
+{q:"Improved cookstoves use which of the following fuels?","options":["Firewood","Plastic","Metal","Glass"],"answer":"Firewood"},
+
+{q:"Which of the following is an improved cookstove in Ghana?","options":["Gyapa stove","Three-stone fire","Open fire","Coal pot"],"answer":"Gyapa stove"},
+
+{q:"Improved charcoal stoves reduce ____.","options":["carbon dioxide emissions","oxygen levels","water supply","sunlight"],"answer":"carbon dioxide emissions"},
+
+{q:"One feature of improved cookstoves is that they ____.","options":["use less fuel","use more charcoal","burn faster","produce more smoke"],"answer":"use less fuel"},
+
+{q:"Gas stoves use ____.","options":["LPG","coal","wood","charcoal"],"answer":"LPG"},
+
+{q:"LPG is more efficient because it ____.","options":["produces less emissions","produces more smoke","uses more fuel","is heavy"],"answer":"produces less emissions"},
+
+{q:"Pellet stoves use fuel made from ____.","options":["compressed biomass","plastic waste","metal scraps","glass"],"answer":"compressed biomass"},
+
+{q:"Biomass briquettes are made from ____.","options":["agricultural waste","metal","plastic","glass"],"answer":"agricultural waste"},
+
+{q:"One benefit of improved cookstoves is that they ____.","options":["save money","waste fuel","increase smoke","pollute more"],"answer":"save money"},
+
+{q:"Improved cookstoves protect users from ____.","options":["illness","happiness","strength","growth"],"answer":"illness"},
+
+{q:"An accident is ____.","options":["an unexpected event causing injury","a planned activity","a game","a lesson"],"answer":"an unexpected event causing injury"},
+
+{q:"Which is an example of an accident?","options":["Burn","Reading","Sleeping","Walking"],"answer":"Burn"},
+
+{q:"In case of electric shock, you should ____.","options":["turn off power source","run away","touch the victim","ignore it"],"answer":"turn off power source"},
+
+{q:"In emergencies, you should ____.","options":["call for help","hide","run away","keep quiet"],"answer":"call for help"},
+
+{q:"Fire service emergency number is ____.","options":["192","999","911","123"],"answer":"192"},
+
+{q:"Ambulance emergency number is ____.","options":["193","911","999","111"],"answer":"193"},
+
+{q:"PPE stands for ____.","options":["Personal Protective Equipment","Public Protection Equipment","Personal Practice Equipment","Private Protective Equipment"],"answer":"Personal Protective Equipment"},
+
+{q:"Which PPE protects the eyes?","options":["Goggles","Gloves","Boots","Helmet"],"answer":"Goggles"},
+
+{q:"Which PPE protects the ears?","options":["Ear muffs","Helmet","Gloves","Boots"],"answer":"Ear muffs"},
+
+{q:"Gloves are used to protect the ____.","options":["hands","feet","head","eyes"],"answer":"hands"},
+
+{q:"Safety boots protect the ____.","options":["feet","hands","head","eyes"],"answer":"feet"},
+
+{q:"Nose masks protect against ____.","options":["inhaling harmful substances","cuts","noise","heat"],"answer":"inhaling harmful substances"},
+
+{q:"Helmets protect the ____.","options":["head","hands","feet","eyes"],"answer":"head"},
+
+{q:"Thimbles protect the ____.","options":["fingers","eyes","ears","feet"],"answer":"fingers"},
+
+{q:"PPE helps to ____.","options":["reduce injuries","increase danger","cause accidents","waste time"],"answer":"reduce injuries"},
+
+{q:"Litter bins help to ____.","options":["keep environment clean","increase waste","spread diseases","block roads"],"answer":"keep environment clean"},
+
+{q:"Proper waste disposal includes ____.","options":["burning and burying waste","throwing anywhere","dumping in rivers","littering"],"answer":"burning and burying waste"},
+
+{q:"Indiscriminate defecation means ____.","options":["defecating anywhere","using toilet","keeping clean","washing hands"],"answer":"defecating anywhere"},
+
+{q:"Public education helps to ____.","options":["reduce poor sanitation","increase waste","cause disease","spread dirt"],"answer":"reduce poor sanitation"},
+
+{q:"Environmental laws help to ____.","options":["control sanitation practices","increase pollution","waste resources","promote dirt"],"answer":"control sanitation practices"},
+
+{q:"Poor sanitation can cause ____.","options":["diseases","happiness","strength","growth"],"answer":"diseases"},
+
+{q:"Which disease is caused by poor sanitation?","options":["Cholera","Asthma","Cancer","Diabetes"],"answer":"Cholera"},
+
+{q:"Littering means ____.","options":["dropping waste carelessly","cleaning environment","burning waste","recycling"],"answer":"dropping waste carelessly"},
+
+{q:"Good grooming means ____.","options":["taking care of appearance","being dirty","wearing torn clothes","ignoring hygiene"],"answer":"taking care of appearance"},
+
+{q:"One good grooming practice is ____.","options":["wearing neat clothes","being dirty","talking rudely","walking badly"],"answer":"wearing neat clothes"},
+
+{q:"Proper way of talking includes ____.","options":["using polite words","shouting","insulting","ignoring people"],"answer":"using polite words"},
+
+{q:"Proper dressing helps to ____.","options":["gain respect","lose respect","look dirty","cause problems"],"answer":"gain respect"},
+
+{q:"Recycling means ____.","options":["converting waste into new products","burning waste","throwing waste","burying waste"],"answer":"converting waste into new products"},
+
+{q:"Landfill is ____.","options":["burying waste in pits","throwing waste in rivers","burning waste openly","dumping waste anywhere"],"answer":"burying waste in pits"},
+{q:"Household and industrial waste refers to ____.","options":["unwanted materials and industrial residues","clean water","fresh air","useful products"],"answer":"unwanted materials and industrial residues"},
+
+{q:"Which type of waste includes papers and plastic?","options":["Solid waste","Liquid waste","Gas waste","Chemical waste"],"answer":"Solid waste"},
+
+{q:"Waste water from bathrooms is an example of ____.","options":["liquid waste","solid waste","gas waste","dry waste"],"answer":"liquid waste"},
+
+{q:"Which gas is a waste from industries?","options":["Carbon dioxide","Oxygen","Nitrogen","Hydrogen"],"answer":"Carbon dioxide"},
+
+{q:"Burning is a method of disposing ____.","options":["solid waste","liquid waste","gas waste","air"],"answer":"solid waste"},
+
+{q:"Proper drainage helps to ____.","options":["remove waste water","store waste","increase pollution","block water"],"answer":"remove waste water"},
+
+{q:"Choked drains should be ____.","options":["cleared regularly","ignored","covered always","broken"],"answer":"cleared regularly"},
+
+{q:"Bush burning leads to ____.","options":["desertification","rainfall","fertility","growth"],"answer":"desertification"},
+
+{q:"Desertification means ____.","options":["land turning into desert","land becoming fertile","increase in rainfall","growth of forest"],"answer":"land turning into desert"},
+
+{q:"Afforestation means ____.","options":["planting trees","cutting trees","burning forest","removing plants"],"answer":"planting trees"},
+
+{q:"Crop rotation helps to ____.","options":["maintain soil fertility","destroy soil","cause erosion","reduce crops"],"answer":"maintain soil fertility"},
+
+{q:"Good eating manners include ____.","options":["eating slowly","talking with food","making noise","gulping drinks"],"answer":"eating slowly"},
+
+{q:"Talking with food in mouth is ____.","options":["bad manner","good habit","healthy practice","necessary"],"answer":"bad manner"},
+
+{q:"Good grooming helps to ____.","options":["gain respect","lose respect","cause illness","waste time"],"answer":"gain respect"},
+
+{q:"Food hygiene ensures ____.","options":["safe food","dirty food","spoiled food","raw food"],"answer":"safe food"},
+
+{q:"Expired food should ____.","options":["not be used","be eaten","be stored","be sold"],"answer":"not be used"},
+
+{q:"Safe working environment means ____.","options":["free from danger","full of risks","dirty place","crowded area"],"answer":"free from danger"},
+
+{q:"Safe environment helps to ____.","options":["reduce accidents","increase danger","slow work","cause damage"],"answer":"reduce accidents"},
+
+{q:"Tagging faulty equipment helps to ____.","options":["prevent accidents","increase risk","waste time","break tools"],"answer":"prevent accidents"},
+
+{q:"An accident is ____.","options":["unexpected injury event","planned action","safe activity","normal work"],"answer":"unexpected injury event"},
+
+{q:"Electric shock occurs when ____.","options":["contact with live wire","touching wood","drinking water","walking"],"answer":"contact with live wire"},
+
+{q:"To prevent electric shock, ____.","options":["avoid wet hands","touch wires","ignore danger","use metal"],"answer":"avoid wet hands"},
+
+{q:"Choking occurs when ____.","options":["object blocks throat","food digests well","breathing is easy","air flows freely"],"answer":"object blocks throat"},
+
+{q:"Pins and needle pricks occur when ____.","options":["sharp objects pierce skin","food is eaten","water is drunk","tools are stored"],"answer":"sharp objects pierce skin"},
+
+{q:"Falls can occur due to ____.","options":["slippery floor","clean floor","dry ground","good lighting"],"answer":"slippery floor"},
+
+{q:"Explosion is caused by ____.","options":["gas leakage","water flow","cool air","sand"],"answer":"gas leakage"},
+
+{q:"Cuts are caused by ____.","options":["sharp objects","soft cloth","water","sand"],"answer":"sharp objects"},
+
+{q:"Scalds are caused by ____.","options":["hot liquids","cold water","dry heat","air"],"answer":"hot liquids"},
+
+{q:"Burns are caused by ____.","options":["dry heat","cold air","water","dust"],"answer":"dry heat"},
+
+{q:"First aid is ____.","options":["immediate treatment before doctor","final treatment","hospital care","long-term care"],"answer":"immediate treatment before doctor"},
+
+{q:"First aid box contains ____.","options":["medical items","food","clothes","tools"],"answer":"medical items"},
+
+{q:"Which item is found in first aid box?","options":["bandage","spoon","plate","book"],"answer":"bandage"},
+
+{q:"For cuts, you should ____.","options":["wash and cover","ignore","burn","scratch"],"answer":"wash and cover"},
+
+{q:"For burns, you should ____.","options":["apply cold water","apply heat","ignore","scratch"],"answer":"apply cold water"},
+
+{q:"Personal hygiene means ____.","options":["keeping body clean","eating food","sleeping","playing"],"answer":"keeping body clean"},
+
+{q:"Ringworm is caused by ____.","options":["fungus","bacteria","virus","dust"],"answer":"fungus"},
+
+{q:"Bad body odour is ____.","options":["unpleasant smell","good smell","no smell","fresh scent"],"answer":"unpleasant smell"},
+
+{q:"Sweat smells when it reacts with ____.","options":["bacteria","water","air","food"],"answer":"bacteria"},
+
+{q:"Dirty clothes can cause ____.","options":["body odour","good smell","freshness","cleanliness"],"answer":"body odour"},
+
+{q:"Deodorant helps to ____.","options":["reduce body odour","increase sweat","cause smell","dirty body"],"answer":"reduce body odour"},
+{q:"Food hygiene aims to ____.","options":["prevent contamination","increase germs","spoil food","waste food"],"answer":"prevent contamination"},
+
+{q:"Washing hands before cooking helps to ____.","options":["prevent germs","increase dirt","cause illness","waste time"],"answer":"prevent germs"},
+
+{q:"Safe food storage helps to ____.","options":["avoid illness","increase bacteria","spoil food","waste food"],"answer":"avoid illness"},
+
+{q:"Bad body odour can be caused by ____.","options":["not bathing","clean clothes","washing regularly","good hygiene"],"answer":"not bathing"},
+
+{q:"The armpit produces sweat from ____.","options":["apocrine gland","eccrine gland","skin cell","bone"],"answer":"apocrine gland"},
+
+{q:"Halitosis refers to ____.","options":["bad breath","good smell","clean mouth","healthy teeth"],"answer":"bad breath"},
+
+{q:"Noise pollution is caused by ____.","options":["excessive noise","clean air","quiet place","nature"],"answer":"excessive noise"},
+
+{q:"Pollutants are ____.","options":["harmful substances","clean water","fresh air","healthy food"],"answer":"harmful substances"},
+
+{q:"Water pollution is ____.","options":["contamination of water","clean water","pure water","drinking water"],"answer":"contamination of water"},
+
+{q:"Throwing rubbish into rivers causes ____.","options":["water pollution","clean water","safe water","fresh water"],"answer":"water pollution"},
+
+{q:"Land pollution is caused by ____.","options":["waste on land","clean soil","farming","watering"],"answer":"waste on land"},
+
+{q:"Air pollution is caused by ____.","options":["smoke and gases","fresh air","rain","wind"],"answer":"smoke and gases"},
+
+{q:"Sanitation refers to ____.","options":["clean environment","dirty place","waste","pollution"],"answer":"clean environment"},
+
+{q:"Poor sanitation attracts ____.","options":["pests","clean air","water","sunlight"],"answer":"pests"},
+
+{q:"Mosquitoes breed in ____.","options":["stagnant water","clean water","dry land","air"],"answer":"stagnant water"},
+
+{q:"Hygiene is the study of ____.","options":["healthy living","dirty living","waste","pollution"],"answer":"healthy living"},
+
+{q:"Environmental health refers to ____.","options":["health related to environment","only food","only water","only air"],"answer":"health related to environment"},
+
+{q:"One pillar of environmental health is ____.","options":["sanitation","pollution","waste","dirt"],"answer":"sanitation"},
+
+{q:"Clean water is important because ____.","options":["it prevents disease","causes illness","is dirty","is unsafe"],"answer":"it prevents disease"},
+
+{q:"Water should be ____.","options":["clean and safe","dirty","polluted","smelly"],"answer":"clean and safe"},
+
+{q:"Deforestation means ____.","options":["cutting trees","planting trees","watering plants","growing crops"],"answer":"cutting trees"},
+
+{q:"Bush fire can cause ____.","options":["deforestation","rainfall","growth","fertility"],"answer":"deforestation"},
+
+{q:"Global warming is caused by ____.","options":["greenhouse gases","clean air","rain","wind"],"answer":"greenhouse gases"},
+
+{q:"Replanting trees helps to ____.","options":["reduce deforestation","increase desert","cause erosion","destroy land"],"answer":"reduce deforestation"},
+
+{q:"Mining can cause ____.","options":["water pollution","clean water","fresh air","growth"],"answer":"water pollution"},
+
+{q:"Urbanisation leads to ____.","options":["deforestation","forest growth","rainfall","cool weather"],"answer":"deforestation"},
+
+{q:"Overgrazing causes ____.","options":["desertification","forest growth","rainfall","fertility"],"answer":"desertification"},
+
+{q:"Soil erosion is ____.","options":["removal of topsoil","adding soil","watering soil","fertilizing"],"answer":"removal of topsoil"},
+
+{q:"Preventing deforestation includes ____.","options":["planting trees","cutting trees","burning forest","mining"],"answer":"planting trees"},
+
+{q:"Government agencies help to ____.","options":["protect environment","destroy land","increase pollution","cut trees"],"answer":"protect environment"},
+
+{q:"Population growth affects ____.","options":["environment","sun","moon","stars"],"answer":"environment"},
+
+{q:"Large families can ____.","options":["increase pressure on resources","reduce population","stop growth","improve land"],"answer":"increase pressure on resources"},
+
+{q:"First aid helps to ____.","options":["save life","cause harm","delay help","increase injury"],"answer":"save life"},
+
+{q:"In choking, you should ____.","options":["remove blockage","ignore","sleep","run"],"answer":"remove blockage"},
+
+{q:"In electric shock, you should ____.","options":["turn off power","touch victim","panic","run"],"answer":"turn off power"},
+
+{q:"Good posture means ____.","options":["proper sitting and walking","bad sitting","lying down","sleeping"],"answer":"proper sitting and walking"},
+
+{q:"Wearing neat clothes helps to ____.","options":["prevent germs","increase dirt","cause smell","spread disease"],"answer":"prevent germs"},
+
+{q:"Pressing clothes helps to ____.","options":["kill germs","dirty clothes","tear clothes","wet clothes"],"answer":"kill germs"},
+
+{q:"Good hygiene prevents ____.","options":["diseases","growth","learning","sleep"],"answer":"diseases"},
+
+{q:"Clean environment promotes ____.","options":["healthy living","pollution","disease","waste"],"answer":"healthy living"},
+
+
+
+
+
+
+
+];
+
+let questions = [];
+let userAnswers = [];
+let results = [];
+let currentPage = 0;
+let totalQuestions = 0;
+let timerInterval;
+let quizSubmitted = false;
+const pageSize = 5;
+
+// SHUFFLE
+function shuffle(arr){
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+// START QUIZ
+function startQuiz(){
+  const count = parseInt(document.getElementById("range").value);
+  const minutes = parseInt(document.getElementById("timeLimit").value);
+
+  if(!count || !minutes || count > questionsOriginal.length){
+    alert("Enter valid number of questions and time.");
+    return;
+  }
+
+  clearInterval(timerInterval);
+  document.getElementById("scoreBox").innerHTML="";
+  document.getElementById("timer").innerText="";
+  document.getElementById("submitAll").style.display="none";
+
+  questions = shuffle([...questionsOriginal]).slice(0,count);
+  totalQuestions = questions.length;
+  userAnswers = Array(totalQuestions).fill("");
+  results = Array(totalQuestions).fill(null);
+  quizSubmitted = false;
+  currentPage = 0;
+
+  loadPage();
+  startTimer(minutes*60);
+}
+
+// TIMER
+function startTimer(seconds){
+  timerInterval = setInterval(()=>{
+    let m=Math.floor(seconds/60);
+    let s=seconds%60;
+
+    document.getElementById("timer").innerText=
+      `Time Left: ${m}:${s.toString().padStart(2,'0')}`;
+
+    if(seconds <= 0){
+      clearInterval(timerInterval);
+      submitQuiz();
+    }
+    seconds--;
+  },1000);
+}
+
+// LOAD PAGE
+function loadPage(){
+  const area = document.getElementById("quizArea");
+  area.innerHTML="";
+
+  const start=currentPage*pageSize;
+  const end=Math.min(start+pageSize,totalQuestions);
+
+  for(let i=start;i<end;i++){
+    let disabled = quizSubmitted ? "disabled" : "";
+    let optionsHtml = questions[i].options.map(opt =>
+      `<label>
+         <input type="radio" name="q${i}" value="${opt}" ${userAnswers[i]===opt?"checked":""} ${disabled} 
+           onclick="saveAnswer(${i},'${opt}')"> ${opt}
+       </label><br>`
+    ).join("");
+
+    area.innerHTML+=`
+      <div class="question-box">
+        <p><b>Q${i+1}.</b> ${questions[i].q}</p>
+        ${optionsHtml}
+        <div class="feedback ${results[i]===true?'correct':results[i]===false?'wrong':''}" id="fb${i}">
+          ${results[i]===true ? "Correct!" :
+            results[i]===false ? "Wrong! Correct: "+questions[i].answer : ""}
+        </div>
+      </div>`;
+  }
+
+  document.getElementById("prevBtn").style.display =
+    currentPage===0 ? "none":"inline-block";
+
+  document.getElementById("nextBtn").style.display =
+    end===totalQuestions ? "none":"inline-block";
+
+  checkIfAllAnswered();
+}
+
+// SAVE ANSWER
+function saveAnswer(index,value){
+  userAnswers[index] = value;
+  checkIfAllAnswered();
+}
+
+// CHECK IF ALL ANSWERED
+function checkIfAllAnswered(){
+  const allAnswered = userAnswers.every(ans => ans !== "");
+  if(!quizSubmitted){
+    document.getElementById("submitAll").style.display =
+      allAnswered ? "block" : "none";
+  }
+}
+
+// NAVIGATION
+function prevPage(){
+  if(currentPage>0){
+    currentPage--;
+    loadPage();
+  }
+}
+
+function nextPage(){
+  if((currentPage+1)*pageSize<totalQuestions){
+    currentPage++;
+    loadPage();
+  }
+}
+
+// SUBMIT QUIZ
+function submitQuiz(){
+  if(quizSubmitted) return;
+
+  clearInterval(timerInterval);
+  quizSubmitted = true;
+
+  let score=0;
+
+  for(let i=0;i<totalQuestions;i++){
+    const correct = userAnswers[i] === questions[i].answer;
+    results[i] = correct;
+    if(correct) score++;
+  }
+
+  document.getElementById("submitAll").style.display="none";
+  document.getElementById("scoreBox").innerHTML=
+    `Your Score: ${score} / ${totalQuestions}`;
+
+  loadPage();
+}
+</script>
+
+</body>
+</html>
